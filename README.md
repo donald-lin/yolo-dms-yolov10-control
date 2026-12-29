@@ -1,32 +1,29 @@
-# YOLOv10n DMS Control Experiment
+# Driver monitoring · YOLOv10n baseline
 
-This repository contains the YOLOv10n control experiment and dataset configuration for a Driver Monitoring System (DMS).
+How well does a small detector distinguish open eyes, closed eyes, faces, phones and yawns? This four-epoch run establishes the five-class baseline for the [Jetson driver monitor](https://github.com/donald-lin/yolo-dms-smoke). The later prototype adds a sixth class for smoking.
 
-> Important: This repository was previously named `yolo-elder-fall-detection`. That name was inaccurate. The dataset and trained weights in this repository are for driver monitoring, not fall detection.
+## Validation results
 
-## Model
+YOLOv10n · 640 × 640 input · batch size 16 · pretrained weights · seed 0
 
-- Architecture: YOLOv10n
-- Input size: 640 x 640
-- Task: object detection
-- Application: unsafe driving behavior detection
+| Epoch | Precision | Recall | mAP@50 | mAP@50–95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 71.34% | 74.32% | 77.11% | 50.55% |
+| 2 | 78.21% | 78.23% | 82.94% | 56.23% |
+| 3 | 84.67% | 82.42% | 88.11% | 66.46% |
+| 4 | 88.06% | 85.41% | 91.25% | 72.34% |
 
-## Dataset Classes
+[Raw metrics](DMS_Thesis/YOLOv10_Control2/results.csv) · [Run configuration](DMS_Thesis/YOLOv10_Control2/args.yaml) · [Precision–recall curve](DMS_Thesis/YOLOv10_Control2/PR_curve.png) · [Normalized confusion matrix](DMS_Thesis/YOLOv10_Control2/confusion_matrix_normalized.png)
 
-1. `eyeclose`
-2. `eyeopen`
-3. `face`
-4. `phone`
-5. `yawn`
+These scores describe bounding boxes on the validation split. They do not measure missed driving events, false alarms per hour or performance on unseen drivers. The six-class model needs its own evaluation.
 
-The extended six-class DMS model, including `smoke`, is maintained in [yolo-dms-smoke](https://github.com/tel0955850213/yolo-dms-smoke).
+## Reproduce the setup
 
-## Key Files
+1. Get [dataset version 1](https://universe.roboflow.com/yuan-sheng/dm7-umln0/dataset/1) in YOLO format. The [dataset configuration](data.yaml) records the source and CC BY 4.0 license.
+2. Update the local paths in `data.yaml` and [train_v10.py](train_v10.py). The script targets CUDA device 0 and uses Ultralytics.
+3. Run `python train_v10.py` from the repository root. Compare the generated metrics with the archived run above. Exact values can vary with the environment.
 
-- `train_v10.py`: YOLOv10n training script
-- `data.yaml`: five-class DMS dataset configuration
-- `DMS_Thesis/YOLOv10_Control2/args.yaml`: recorded training configuration
-- `best.pt`: trained YOLOv10n weights
+The original [checkpoint](DMS_Thesis/YOLOv10_Control2/weights/best.pt) and training logs are in `DMS_Thesis/YOLOv10_Control2/`.
 
 ## Related Fall-Detection Project
 
